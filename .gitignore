@@ -1,0 +1,20 @@
+# Logs & runtime outputs
+results/logs/*.log
+results/logs/*.txt
+results/logs/*.json
+!results/logs/.gitkeep
+
+# Large pcap files (uncomment if you don't want to commit captures)
+# tests/pcap/*.pcap
+# tests/pcap/*.pcapng
+!tests/pcap/.gitkeep
+!results/screenshots/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

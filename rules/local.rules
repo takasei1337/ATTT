@@ -1,0 +1,5 @@
+# Snort 3 Local Rules
+# Cú pháp: action protocol src_ip src_port -> dst_ip dst_port (options;)
+
+# Ví dụ: Phát hiện ICMP Ping
+# alert icmp any any -> $HOME_NET any (msg:"ICMP Ping Detected"; sid:1000001; rev:1;)
