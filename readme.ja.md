@@ -182,7 +182,7 @@
 | アラート形式 | `alert_fast`, `alert_json` |
 | コードエディタ | Visual Studio Code |
 | バージョン管理 | Git |
-| ソースコード管理 | GitHub Private Repository |
+| ソースコード管理 | GitHub Public Repository |
 | 資料管理 | [Google Drive](https://drive.google.com/drive/folders/1Ow5CRKc_P680P8JNm1F3N2dCMsy7FO7X?usp=drive_link) |
 | テスト環境 | 隔離されたラボネットワーク |
 

@@ -182,7 +182,7 @@
 | Định dạng cảnh báo | `alert_fast`, `alert_json` |
 | Công cụ soạn thảo mã nguồn | Visual Studio Code |
 | Quản lý phiên bản | Git |
-| Quản lý mã nguồn | GitHub Private Repository |
+| Quản lý mã nguồn | GitHub Public Repository |
 | Quản lý tài liệu | [Google Drive](https://drive.google.com/drive/folders/1Ow5CRKc_P680P8JNm1F3N2dCMsy7FO7X?usp=drive_link) |
 | Môi trường kiểm thử | Mạng lab cô lập |
 

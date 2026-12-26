@@ -2,6 +2,11 @@
 
 Hướng dẫn và quy tắc bắt buộc dành cho AI Agents khi làm việc trên repository `ATTT` (Hệ thống phát hiện xâm nhập dựa trên Snort 3).
 
+## 0. Xác nhận với người dùng (Bắt buộc)
+
+- **Hỏi trước khi làm:** Trước khi tạo, sửa, xóa file hoặc thay đổi cấu hình/mã nguồn, phải trình bày ngắn gọn kế hoạch thực hiện và chờ người dùng xác nhận trước khi tiến hành.
+- **Hỏi trước khi commit và push:** Tuyệt đối không tự động chạy `git commit` hay `git push`. Luôn thông báo danh sách file thay đổi và nội dung commit message dự kiến để người dùng duyệt trước khi thực hiện.
+
 ## 1. Đồng bộ tài liệu README (Bắt buộc)
 
 - Repository duy trì **3 bản README** tương ứng 3 ngôn ngữ:

@@ -182,7 +182,7 @@
 | Alert Formats | `alert_fast`, `alert_json` |
 | Code Editor | Visual Studio Code |
 | Version Control | Git |
-| Source Code Hosting | GitHub Private Repository |
+| Source Code Hosting | GitHub Public Repository |
 | Document Management | [Google Drive](https://drive.google.com/drive/folders/1Ow5CRKc_P680P8JNm1F3N2dCMsy7FO7X?usp=drive_link) |
 | Testing Environment | Isolated lab network |
 
