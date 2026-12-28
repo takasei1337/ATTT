@@ -1,5 +1,37 @@
-# Snort 3 Local Rules
-# Cú pháp: action protocol src_ip src_port -> dst_ip dst_port (options;)
+# Snort 3 | ATTT | Lab cô lập. Hai máy thử có thể cùng thuộc HOME_NET.
 
-# Ví dụ: Phát hiện ICMP Ping
-# alert icmp any any -> $HOME_NET any (msg:"ICMP Ping Detected"; sid:1000001; rev:1;)
+# TC-01/02/08: Chỉ yêu cầu Echo IPv4, không xét gói trả lời.
+alert icmp any any -> $HOME_NET any (
+    msg:"ATTT LAB ICMP echo request";
+    itype:8;
+    icode:0;
+    sid:1000001; rev:1;
+)
+
+# TC-03/04: SYN thuần thứ 5 từ cùng nguồn trong 10 giây vượt ngưỡng 4.
+alert tcp any any -> $HOME_NET any (
+    msg:"ATTT LAB TCP SYN rate exceeded";
+    flags:S;
+    flow:stateless;
+    detection_filter:track by_src, count 4, seconds 10;
+    sid:1000002; rev:1;
+)
+
+# TC-05/06: Đường dẫn HTTP đã chuẩn hóa phải khớp trọn vẹn, bỏ qua query.
+alert http any any -> $HOME_NET any (
+    msg:"ATTT LAB HTTP marker-a path";
+    flow:to_server,established;
+    http_uri:path;
+    content:"/lab/marker-a",offset 0,depth 13;
+    isdataat:!0,relative;
+    sid:1000003; rev:1;
+)
+
+# TC-07: DNS UDP, truy vấn chuẩn có một câu hỏi A/IN cho marker.test.
+alert udp any any -> $HOME_NET 53 (
+    msg:"ATTT LAB DNS marker.test A query";
+    byte_test:1,<,8,2;
+    content:"|00 01|",offset 4,depth 2;
+    content:"|06|marker|04|test|00 00 01 00 01|",nocase,offset 12,depth 17;
+    sid:1000004; rev:1;
+)
