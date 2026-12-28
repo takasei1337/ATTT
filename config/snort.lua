@@ -7,6 +7,8 @@
 HOME_NET = '192.168.56.0/24'
 EXTERNAL_NET = '!$HOME_NET'
 
+include '/usr/local/etc/snort/snort_defaults.lua'
+
 -- Cấu hình IPS và nạp bộ luật cục bộ
 ips =
 {
