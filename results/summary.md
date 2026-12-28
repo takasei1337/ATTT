@@ -6,6 +6,8 @@
 
 ## 1. Thông tin đợt thử
 
+**Mốc tham chiếu** — [Bộ luật 5054bea](https://github.com/takasei1337/ATTT/blob/5054bea07dcf78a7c3d7d4386d9a8c741709ee99/docs/rules.md) và [bản tích hợp 73d9212](https://github.com/takasei1337/ATTT/blob/73d9212f94cf0ada2431d7c598ee0334386f64b7/config/snort.lua). Mô hình dự kiến dùng máy phát `192.168.56.10` và máy Snort `192.168.56.20` trong `HOME_NET` là `192.168.56.0/24`. Điền bảng sau theo môi trường thực đo.
+
 | Trường | Giá trị |
 |---|---|
 | Mã đợt, ngày giờ, múi giờ | — |
@@ -13,18 +15,21 @@
 | Mã Git, thay đổi cục bộ liên quan | — |
 | SHA-256 của snort.lua và local.rules | — |
 | Máy phát, cảm biến, đích (bí danh lab), card mạng, HOME_NET | — |
-| Kết quả kiểm tra cấu hình, xác nhận nạp luật và ghi log | — |
+| Mã thoát kiểm tra cấu hình, bằng chứng nạp đủ bốn SID | — |
+| Xác nhận ghi log alert_fast và nhận diện HTTP cho TC-05/06 | — |
 | Mã minh chứng môi trường | — |
 
 ## 2. Điều kiện chốt trước khi chạy
 
-| Ca | Luật | GID:SID:REV và thông báo dự kiến | Điều kiện thực tế của luật và mẫu |
+Các giá trị dưới đây là **kỳ vọng**, áp dụng cho lưu lượng hướng vào `HOME_NET`. Nếu đổi phiên bản luật, đối chiếu lại bảng trước khi chạy và lưu riêng phiếu cũ.
+
+| Ca | GID:SID:REV | Thông báo dự kiến | Điều kiện của mẫu |
 |---|---|---|---|
-| TC-01, TC-02 | ICMP | — | Loại ICMP, chiều, đích — |
-| TC-03, TC-04 | TCP SYN | — | K, T, khóa đếm, cờ TCP — |
-| TC-05, TC-06 | HTTP | — | Trường xét, chuỗi khớp và chuỗi đối chứng — |
-| TC-07 | DNS | — | Tên truy vấn, loại bản ghi, chiều — |
-| TC-08 | Lặp lại | Theo lượt gốc | Mã lượt gốc và SHA-256 của PCAP — |
+| TC-01, TC-02 | `1:1000001:1` | ATTT LAB ICMP echo request | TCP nền không có ICMP, sau đó một Echo Request IPv4 loại 8, mã 0 trong mẫu riêng |
+| TC-03, TC-04 | `1:1000002:1` | ATTT LAB TCP SYN rate exceeded | Chỉ cờ SYN, cùng IP nguồn, vượt 4 lần trong 10 giây. Đối chứng giữ bốn gói đầu |
+| TC-05, TC-06 | `1:1000003:1` | ATTT LAB HTTP marker-a path | Phiên đã thiết lập, yêu cầu đến máy chủ. So khớp toàn bộ đường dẫn đã chuẩn hóa |
+| TC-07 | `1:1000004:1` | ATTT LAB DNS marker.test A query | UDP đến cổng 53, một câu hỏi A/IN không nén cho `marker.test` |
+| TC-08 | `1:1000001:1` | ATTT LAB ICMP echo request | Cùng PCAP, phiên bản Snort, cấu hình và luật với TC-02 ngoại tuyến đã đạt |
 
 ## 3. Kết quả từng ca
 
@@ -32,14 +37,14 @@ Trạng thái gồm **Chưa chạy**, **Bị chặn**, **Đạt**, **Không đ�
 
 | ID | Kỳ vọng | Mã lượt chính | Số cảnh báo mục tiêu | Quan sát thực tế | Trạng thái | Phân loại | Mã minh chứng |
 |---|---|---|---|---|---|---|---|
-| TC-01 | Không có SID ICMP | — | — | — | Chưa chạy | — | — |
-| TC-02 | SID ICMP trên yêu cầu | — | — | — | Chưa chạy | — | — |
-| TC-03 | SID TCP SYN xuất hiện lần đầu tại K | — | — | — | Chưa chạy | — | — |
-| TC-04 | Không có SID TCP SYN tại K − 1 | — | — | — | Chưa chạy | — | — |
-| TC-05 | SID HTTP trên phiên có mẫu | — | — | — | Chưa chạy | — | — |
-| TC-06 | Không có SID HTTP trên phiên đối chứng | — | — | — | Chưa chạy | — | — |
-| TC-07 | SID DNS trên truy vấn mục tiêu | — | — | — | Chưa chạy | — | — |
-| TC-08 | Khớp lượt gốc ngoại tuyến | — | — | — | Chưa chạy | Không tính | — |
+| TC-01 | Không có SID 1000001 trên phiên TCP nền | — | — | — | Chưa chạy | — | — |
+| TC-02 | Một cảnh báo 1000001 cho yêu cầu, không báo cho phản hồi | — | — | — | Chưa chạy | — | — |
+| TC-03 | SID 1000002 xuất hiện lần đầu ở SYN thứ 5 | — | — | — | Chưa chạy | — | — |
+| TC-04 | Không có SID 1000002 với bốn SYN | — | — | — | Chưa chạy | — | — |
+| TC-05 | Có SID 1000003 với `/lab/marker-a` | — | — | — | Chưa chạy | — | — |
+| TC-06 | Không có SID 1000003 với `/lab/marker-b` | — | — | — | Chưa chạy | — | — |
+| TC-07 | Có SID 1000004 trên câu hỏi A/IN cho `marker.test` | — | — | — | Chưa chạy | — | — |
+| TC-08 | SID 1000001, revision, thông báo, chiều và số lần khớp TC-02 | — | — | — | Chưa chạy | Không tính | — |
 
 ## 4. Nhật ký và minh chứng
 
@@ -49,6 +54,7 @@ Sao chép khối này cho mỗi lượt, kể cả lần chạy lại. Chỉ ghi
 - **Bắt đầu, kết thúc, múi giờ** —
 - **Chế độ và lệnh thực tế** —
 - **Đầu vào** (tên PCAP, SHA-256, số khung liên quan hoặc card lab và bằng chứng thấy gói) —
+- **Riêng TC-08** (mã lượt TC-02 gốc, kết quả đối chiếu SHA-256 và hai log) —
 - **Snort** (mã thoát, số gói xử lý, lỗi hoặc gói bị bỏ nếu có) —
 - **Cảnh báo** (GID:SID:REV, thông báo, thời điểm, chiều, số lần, SID ngoài dự kiến) —
 - **Minh chứng** (mã log, ảnh, thống kê gói, bằng chứng bộ ghi hoạt động khi không có cảnh báo) —

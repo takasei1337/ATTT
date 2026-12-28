@@ -1,55 +1,53 @@
 # Tám kịch bản kiểm thử Snort 3
 
-[Hướng dẫn chạy trong lab](../docs/testing.md) · [Phiếu kết quả từng ca](../results/summary.md) · [Luật cục bộ](../rules/local.rules)
+[Quy trình chạy](../docs/testing.md) · [Phiếu ghi kết quả](../results/summary.md) · [Bốn luật của Thế Anh](https://github.com/takasei1337/ATTT/blob/5054bea07dcf78a7c3d7d4386d9a8c741709ee99/rules/local.rules)
 
-**Trạng thái ban đầu — Chưa chạy.** Các tên PCAP bên dưới là quy ước cho mẫu cần chuẩn bị trong [pcap/](pcap/). Hiện chưa có mẫu nào. Luật ICMP trong `local.rules` đang là chú thích. Không dùng SID trong ví dụ đó làm bằng chứng luật đã được nạp.
+**Chưa chạy.** Tên tệp trong bảng là tên dự kiến trong [pcap/](pcap/). Chỉ sử dụng mẫu tổng hợp từ lab cô lập. Các ca kiểm tra khả năng khớp luật. Một cảnh báo trên mẫu thử chưa đủ để kết luận có xâm nhập.
 
-## Chuẩn bị trước khi chạy
+## Chọn mẫu và đối chiếu cảnh báo
 
-1. Cùng Thế Anh điền SID, revision, thông báo và điều kiện của từng luật vào [phiếu kết quả](../results/summary.md). Chốt trước nhãn dương (phải cảnh báo) hoặc âm (không được cảnh báo) cho từng mẫu.
-2. Cùng Tú đối chiếu địa chỉ nguồn, đích, chiều lưu lượng và mạng lab với [snort.lua](../config/snort.lua). Chỉ sử dụng dữ liệu tổng hợp trong lab VMware cô lập.
-3. Kiểm tra nội dung PCAP độc lập với cảnh báo Snort, chẳng hạn mở bằng Wireshark và ghi số khung liên quan. Nếu thiếu luật, thiếu mẫu hoặc mẫu sai điều kiện, ghi **Bị chặn** cùng lý do.
-4. Chạy mỗi mẫu bằng một tiến trình Snort mới theo hướng dẫn. Ghi quan sát thực tế, số cảnh báo, kết luận và mã minh chứng vào dòng cùng ID trên phiếu. Mỗi ca chỉ xét SID mục tiêu đã chốt. Ghi riêng cảnh báo khác để điều tra.
+Mỗi ca xét một SID. Cả bốn luật có GID 1, revision 1 và đích thuộc `HOME_NET` (`192.168.56.0/24`). Đối chiếu thông báo nguyên văn ở mục 2 của [phiếu kết quả](../results/summary.md). Ghi số cảnh báo quan sát được và kết luận vào mục 3, kể cả khi kết quả khác kỳ vọng.
 
-| Ca | Đầu vào dự kiến | Nhãn | Điều cần kiểm tra |
-|---|---|---|---|
-| TC-01 | `tc01-normal.pcap` | Âm | Lưu lượng nền không kích hoạt luật ICMP |
-| TC-02 | `tc02-icmp.pcap` | Dương | Phát hiện ICMP Echo Request vào mạng lab |
-| TC-03 | `tc03-syn-trigger.pcap` | Dương | Đạt điều kiện phát cảnh báo TCP SYN |
-| TC-04 | `tc04-syn-below.pcap` | Âm | Ít hơn một sự kiện so với mức kích hoạt |
-| TC-05 | `tc05-http-match.pcap` | Dương | HTTP có dấu hiệu thử nghiệm |
-| TC-06 | `tc06-http-normal.pcap` | Âm | HTTP hợp lệ thiếu dấu hiệu thử nghiệm |
-| TC-07 | `tc07-dns.pcap` | Dương | Nhận diện tên miền thử nghiệm |
-| TC-08 | Dùng lại PCAP của TC-02 hoặc TC-05 | Lặp lại | Tái hiện kết quả trên cùng đầu vào |
+| Ca | PCAP dự kiến | Nhãn | SID | Tiêu chí đạt |
+|---|---|---|---|---|
+| TC-01 | `tc01-normal.pcap` | Âm | 1000001 | Có phiên TCP nền, không có cảnh báo ICMP |
+| TC-02 | `tc02-icmp.pcap` | Dương | 1000001 | Một cảnh báo cho một Echo Request IPv4 |
+| TC-03 | `tc03-syn-trigger.pcap` | Dương | 1000002 | Cảnh báo đầu tiên ở SYN hợp lệ thứ 5 trong 10 giây |
+| TC-04 | `tc04-syn-below.pcap` | Âm | 1000002 | Bốn SYN đầu không phát cảnh báo |
+| TC-05 | `tc05-http-match.pcap` | Dương | 1000003 | Cảnh báo trên phiên có đường dẫn `/lab/marker-a` |
+| TC-06 | `tc06-http-normal.pcap` | Âm | 1000003 | Không cảnh báo với `/lab/marker-b` |
+| TC-07 | `tc07-dns.pcap` | Dương | 1000004 | Cảnh báo cho truy vấn A/IN của `marker.test` |
+| TC-08 | `tc02-icmp.pcap` | Lặp lại | 1000001 | Khớp lượt TC-02 ngoại tuyến đã đạt |
 
-## TC-01 và TC-02 · Kiểm tra đường thu và luật ICMP
+Trước khi chạy, kiểm tra nội dung mẫu độc lập bằng Wireshark, ghi số khung và chiều gói. Chạy mỗi mẫu trong một tiến trình Snort mới. Nếu thiếu mẫu, sai điều kiện đầu vào hoặc chưa xác nhận được luật đã nạp, ghi **Bị chặn** và lý do. Với ca âm, xác nhận đường ghi cảnh báo bằng ca dương cùng SID trên cùng cấu hình trước khi kết luận.
 
-**TC-01 — Lưu lượng bình thường.** Chọn một phiên TCP hợp lệ giữa hai máy lab, không có ICMP. Kiểm tra PCAP có gói của phiên đó. Đạt khi Snort đọc được phiên và số cảnh báo của SID ICMP bằng 0. Dùng TC-02 làm đối chứng dương để kiểm tra khả năng ghi cảnh báo.
+## TC-01 và TC-02 · ICMP Echo Request
 
-**TC-02 — ICMP Ping.** Dùng mẫu có một Echo Request hướng đến máy lab thuộc `HOME_NET`. Nếu chạy trực tiếp, sau khi cảm biến sẵn sàng, trên máy phát Ubuntu đặt `LAB_TARGET` bằng địa chỉ IPv4 đã xác nhận của máy đích trong lab và chạy `ping -4 -c 1 "${LAB_TARGET:?Chưa đặt IP máy đích trong lab}"`. Xác nhận cảm biến thấy yêu cầu. Đạt khi có ít nhất một cảnh báo đúng SID và đúng chiều của yêu cầu. Ghi riêng phản hồi nếu luật cũng xét Echo Reply. Một lần ping thành công chưa đủ chứng minh Snort đã phát hiện.
+- **TC-01** dùng một phiên TCP hợp lệ giữa hai máy lab, không có ICMP. Xác nhận Snort đã xử lý lưu lượng trước khi xét số cảnh báo.
+- **TC-02** dùng đúng một Echo Request IPv4 (type 8, code 0) đến máy Snort trong lab. Kiểm tra chiều từ máy phát đến máy đích. Echo Reply chiều ngược lại không được tạo thêm cảnh báo của SID này.
 
-## TC-03 và TC-04 · Kiểm tra ngưỡng TCP SYN bằng PCAP
+Khi kiểm tra trực tiếp, chỉ sau khi xác nhận địa chỉ máy đích và card lab theo [hướng dẫn](../docs/testing.md), đặt `LAB_TARGET` trên máy phát rồi chạy `ping -4 -c 1 "${LAB_TARGET:?Chưa đặt IP máy đích trong lab}"`. Lần chạy trực tiếp được ghi riêng. TC-08 cần có lượt TC-02 đọc từ tệp.
 
-Cùng người viết luật xác định **K** là số sự kiện hợp lệ ít nhất để phát cảnh báo đầu tiên, **T** là cửa sổ thời gian và khóa đếm là gì (ví dụ theo nguồn hoặc đích). Xác định K từ điều kiện thực tế của luật trước khi quan sát log. Chỉ dùng cặp này khi K lớn hơn 1.
+## TC-03 và TC-04 · Ngưỡng TCP SYN
 
-- **TC-03 — Đủ điều kiện.** Chọn PCAP lab có đúng K sự kiện thỏa luật, cùng khóa đếm, nằm gọn trong T. Đối chiếu cờ TCP, thời điểm và số khung. Đạt khi xuất hiện SID TCP SYN tại sự kiện kích hoạt, không có cảnh báo sớm hơn.
-- **TC-04 — Dưới ngưỡng.** Dùng mẫu đối chứng có K − 1 sự kiện hợp lệ tương ứng, giữ nguyên chiều, khóa và khoảng thời gian của các sự kiện chung. Đạt khi không xuất hiện SID TCP SYN. Không gộp hai mẫu vào một lần chạy.
+Đối chiếu hai PCAP theo IP nguồn. Luật xét gói chỉ có cờ SYN và đếm số lần khớp theo nguồn trong 10 giây. Ngưỡng cấu hình là 4, nên sự kiện thứ 5 mới vượt ngưỡng.
 
-## TC-05 và TC-06 · Phân biệt hai yêu cầu HTTP
+- **TC-03** dùng mẫu có đúng năm SYN hợp lệ cùng IP nguồn, cổng nguồn phân biệt, từ gói đầu đến gói cuối dưới 10 giây. Đối chiếu khung của cảnh báo đầu tiên với SYN thứ 5. Ghi riêng nếu có cảnh báo sớm.
+- **TC-04** dùng bốn SYN đầu của mẫu trên, giữ nguyên thời điểm tương đối. Không nối hai mẫu thành một luồng kiểm thử.
 
-Dùng hai phiên HTTP rõ trên cùng dịch vụ lab, có đủ phần thiết lập kết nối và yêu cầu. Giữ nguyên phương thức, máy đích và cổng. Thống nhất trước trường cần xét với Thế Anh. Ví dụ dưới đây chỉ áp dụng khi luật xét đường dẫn URI.
+## TC-05 và TC-06 · Đường dẫn HTTP
 
-- **TC-05 — Trùng mẫu.** Kiểm tra yêu cầu mang chuỗi thử vô hại đã thống nhất, ví dụ `/lab/marker-a`. Đạt khi SID HTTP xuất hiện trên đúng phiên.
-- **TC-06 — Không trùng mẫu.** Chỉ thay chuỗi đó bằng giá trị hợp lệ nằm ngoài điều kiện luật, ví dụ `/lab/marker-b`. Đạt khi không có SID HTTP trên phiên đối chứng.
+Chọn hai phiên HTTP không mã hóa, có đủ bắt tay TCP và yêu cầu đến máy chủ. Giữ nguyên phương thức, máy đích và cổng. Xác nhận Snort nhận diện HTTP trước khi phân loại trường hợp không có cảnh báo.
 
-Nếu luật xét một trường khác, chuẩn bị lại cả cặp theo trường đó và ghi giá trị đã dùng. Không suy ra nội dung HTTP từ phiên TLS mã hóa.
+- **TC-05** đối chiếu đường dẫn đã chuẩn hóa khớp toàn bộ `/lab/marker-a`.
+- **TC-06** chỉ đổi đường dẫn thành `/lab/marker-b`. Luật xét phần đường dẫn, không xét chuỗi truy vấn sau dấu `?`.
 
-## TC-07 · Truy vấn DNS thử nghiệm
+## TC-07 · Câu hỏi DNS
 
-Dùng PCAP có truy vấn DNS rõ đến máy DNS nội bộ lab. Đối chiếu tên truy vấn (ví dụ `marker.test`), loại bản ghi và chiều gói với luật DNS đã chốt. Không gửi truy vấn ra Internet. Đạt khi SID DNS gắn với đúng truy vấn. Ghi mã phản hồi nếu có để phân biệt kết quả phân giải tên với kết quả phát hiện.
+Đối chiếu một truy vấn DNS chuẩn (QR = 0, opcode = 0) qua UDP đến cổng 53 của máy trong lab. Mẫu có đúng một câu hỏi, tên `marker.test` không nén, loại A, lớp IN. Luật không phân biệt hoa thường ở tên này. Kiểm tra cảnh báo trên gói hỏi, không yêu cầu phân giải thành công. Không gửi truy vấn ra Internet.
 
-## TC-08 · Tái hiện cảnh báo
+## TC-08 · Tái hiện TC-02
 
-Chọn một lần chạy **ngoại tuyến** TC-02 hoặc TC-05 đã đạt và có log gốc. Ghi mã lượt gốc, giữ nguyên PCAP, phiên bản Snort, cấu hình và luật. Đọc lại PCAP trong tiến trình mới với thư mục log mới. So sánh danh sách cảnh báo mục tiêu theo SID, revision, thông báo, chiều và số lần xuất hiện. Bỏ qua khác biệt về tên thư mục và thời gian chạy trên máy.
+Ghi mã lượt TC-02 ngoại tuyến đã đạt và giữ log gốc. Đối chiếu SHA-256 của PCAP, cấu hình và bộ luật, giữ nguyên phiên bản Snort. Đọc lại cùng tệp trong tiến trình mới với thư mục log riêng. So sánh GID, SID, revision, thông báo, chiều gói và số cảnh báo, bỏ qua tên thư mục và giờ chạy trên máy.
 
-Đạt khi các giá trị trùng khớp. Nếu khác, giữ cả hai bộ minh chứng để đối chiếu. Nếu thay đổi luật hoặc đầu vào, lập mốc gốc mới. TC-08 chỉ đánh giá tính lặp lại, không cộng thêm vào số mẫu phát hiện.
+Nếu đầu vào hoặc cấu hình thay đổi, lập lại mốc TC-02 trước khi so sánh. Nếu hai kết quả khác nhau với cùng điều kiện, giữ cả hai bộ minh chứng và ghi **Không đạt**. Không cộng TC-08 vào các chỉ số phát hiện.
