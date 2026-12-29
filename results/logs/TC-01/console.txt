@@ -1,0 +1,156 @@
+--------------------------------------------------
+o")~   Snort++ 3.13.3.0
+--------------------------------------------------
+Loading config/snort.lua:
+Loading /usr/local/etc/snort/snort_defaults.lua:
+Finished /usr/local/etc/snort/snort_defaults.lua:
+	daq
+	host_cache
+	stream
+	stream_tcp
+	http_inspect
+	alert_fast
+	binder
+	ips
+	output
+	active
+	search_engine
+	process
+	packets
+	network
+	hosts
+	host_tracker
+	decode
+	alerts
+Finished config/snort.lua:
+Loading ips.rules:
+Loading rules/local.rules:
+Finished rules/local.rules:
+Finished ips.rules:
+--------------------------------------------------
+ips policies rule stats
+              id  loaded  shared enabled    file
+               1       4       0       4    config/snort.lua
+--------------------------------------------------
+rule counts
+       total rules loaded: 4
+               text rules: 4
+            option chains: 4
+            chain headers: 4
+--------------------------------------------------
+port rule counts
+             tcp     udp    icmp      ip
+     any       1       0       1       0
+     dst       0       1       0       0
+   total       1       1       1       0
+--------------------------------------------------
+service rule counts          to-srv  to-cli
+                     http:        1       0
+                    http2:        1       0
+                    http3:        1       0
+                    total:        3       0
+--------------------------------------------------
+fast pattern groups
+                      dst: 2
+                to_server: 3
+--------------------------------------------------
+search engine (ac_bnfa)
+                instances: 4
+                 patterns: 4
+            pattern chars: 60
+               num states: 60
+         num match states: 4
+             memory scale: KB
+             total memory: 5.97656
+           pattern memory: 0.210938
+        match list memory: 0.59375
+        transition memory: 4.67188
+--------------------------------------------------
+pcap DAQ configured to read-file.
+Commencing packet processing
+Retry queue interval is: 200 ms
+++ [0] tests/pcap/tc01-normal.pcap
+-- [0] tests/pcap/tc01-normal.pcap
+--------------------------------------------------
+Packet Statistics
+--------------------------------------------------
+daq
+                    pcaps: 1
+                 received: 10
+                 analyzed: 10
+                    allow: 10
+                 rx_bytes: 968
+--------------------------------------------------
+codec
+                    total: 10          	(100.000%)
+                 discards: 5           	( 50.000%)
+                      eth: 10          	(100.000%)
+                     ipv4: 10          	(100.000%)
+                      tcp: 10          	(100.000%)
+--------------------------------------------------
+Module Statistics
+--------------------------------------------------
+ac_bnfa
+                 searches: 1
+                    bytes: 1
+--------------------------------------------------
+binder
+                new_flows: 1
+                 inspects: 1
+--------------------------------------------------
+detection
+                 analyzed: 10
+               hard_evals: 5
+             pdu_searches: 1
+--------------------------------------------------
+http_inspect
+                    flows: 1
+                    scans: 2
+              reassembles: 2
+              inspections: 2
+                 requests: 1
+             get_requests: 1
+  max_concurrent_sessions: 1
+              total_bytes: 75
+--------------------------------------------------
+normalizer
+          test_tcp_ts_nop: 1
+--------------------------------------------------
+search_engine
+     non_qualified_events: 5
+--------------------------------------------------
+stream
+                    flows: 1
+    released_max_flow_mem: 5312
+  released_total_flow_mem: 5175
+--------------------------------------------------
+stream_tcp
+                 sessions: 1
+                      max: 1
+                  created: 1
+                 released: 1
+             instantiated: 1
+                   setups: 1
+             syn_trackers: 1
+              segs_queued: 1
+            segs_released: 1
+                segs_used: 1
+          rebuilt_packets: 2
+            rebuilt_bytes: 81
+                     syns: 1
+                     fins: 1
+                 max_segs: 1
+                max_bytes: 81
+ flush_on_asymmetric_flow: 1
+         asymmetric_flows: 1
+--------------------------------------------------
+tcp
+        bad_tcp4_checksum: 5
+--------------------------------------------------
+Summary Statistics
+--------------------------------------------------
+timing
+                  runtime: 00:00:00
+                  seconds: 0.030934
+                 pkts/sec: 323
+o")~   Snort exiting

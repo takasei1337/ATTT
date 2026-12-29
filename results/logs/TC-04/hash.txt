@@ -1,0 +1,3 @@
+81c51b183367f8b7e6f15b9584b00536c759a5031767bd7555ce38ffb1c28d41  config/snort.lua
+c9da1cfeaac27ef347f394977da11764d2d283b3cb4fc92c9cab9ba88a22348b  rules/local.rules
+2385afb61573f0309c4b77608ecc782446d64a1faeceda965cec430c915b84e0  tests/pcap/tc04-syn-below.pcap

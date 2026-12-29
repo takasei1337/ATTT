@@ -1,83 +1,85 @@
-# Phiếu kết quả thực nghiệm Snort 3
+# Kết quả kiểm thử Snort 3 trên VMware
 
-[Kịch bản và tiêu chí đạt](../tests/README.md) · [Quy trình, cách phân loại và công thức](../docs/testing.md)
+**8/8 ca đạt tiêu chí đã đặt.** Bốn ca dương phát đúng cảnh báo, ba ca âm không phát cảnh báo theo SID mục tiêu. TC-08 tái hiện nguyên vẹn cảnh báo TC-02. TC-01 chỉ đánh giá việc không báo ICMP, do năm gói TCP có checksum sai.
 
-**Chưa chạy.** Dấu “—” nghĩa là chưa ghi nhận dữ liệu. Chỉ điền 0 khi đã kiểm tra và xác nhận giá trị bằng 0. Sao chép phần từ mục 1 đến mục 5 cho mỗi đợt cấu hình mới.
+[Kịch bản](../tests/README.md) · [Cách chạy lại](../docs/testing.md) · [SHA-256 của 7 PCAP](../tests/pcap/SHA256SUMS) · [Ảnh đối chiếu](screenshots/)
 
-## 1. Thông tin đợt thử
+## 1. Phiên bản và phạm vi
 
-**Mốc tham chiếu** — [Bộ luật 5054bea](https://github.com/takasei1337/ATTT/blob/5054bea07dcf78a7c3d7d4386d9a8c741709ee99/docs/rules.md) và [bản tích hợp 73d9212](https://github.com/takasei1337/ATTT/blob/73d9212f94cf0ada2431d7c598ee0334386f64b7/config/snort.lua). Mô hình dự kiến dùng máy phát `192.168.56.10` và máy Snort `192.168.56.20` trong `HOME_NET` là `192.168.56.0/24`. Điền bảng sau theo môi trường thực đo.
+- Đợt đọc PCAP ngoại tuyến ngày 29/12/2026 theo đồng hồ máy ảo (UTC+7). Máy khách `192.168.56.10`, máy Snort `192.168.56.20`, mạng VMware cô lập `192.168.56.0/24`.
+- Ubuntu 24.04 LTS, [Snort 3.13.3.0 và LibDAQ 3.0.29.0](environment/version.txt). [Kiểm tra cấu hình](environment/validation.txt) xác nhận bốn luật được nạp và không có cảnh báo cấu hình.
+- HEAD trên máy ảo là `73d9212` với thay đổi cục bộ ở `config/snort.lua`. [SHA-256 của cấu hình và bộ luật](environment/config-hash.txt) khớp nội dung hai tệp tại [f31d479](https://github.com/takasei1337/ATTT/tree/f31d4796416189553fed9e6210a29960f7878767). Các kết quả dưới đây dùng cấu hình tích hợp HTTP trên TCP 8000.
 
-| Trường | Giá trị |
-|---|---|
-| Mã đợt, ngày giờ, múi giờ | — |
-| Phiên bản Ubuntu, Snort 3, LibDAQ 3 | — |
-| Mã Git, thay đổi cục bộ liên quan | — |
-| SHA-256 của snort.lua và local.rules | — |
-| Máy phát, cảm biến, đích (bí danh lab), card mạng, HOME_NET | — |
-| Mã thoát kiểm tra cấu hình, bằng chứng nạp đủ bốn SID | — |
-| Xác nhận ghi log alert_fast và nhận diện HTTP cho TC-05/06 | — |
-| Mã minh chứng môi trường | — |
+## 2. Cảnh báo mục tiêu
 
-## 2. Điều kiện chốt trước khi chạy
-
-Các giá trị dưới đây là **kỳ vọng**, áp dụng cho lưu lượng hướng vào `HOME_NET`. Nếu đổi phiên bản luật, đối chiếu lại bảng trước khi chạy và lưu riêng phiếu cũ.
-
-| Ca | GID:SID:REV | Thông báo dự kiến | Điều kiện của mẫu |
-|---|---|---|---|
-| TC-01, TC-02 | `1:1000001:1` | ATTT LAB ICMP echo request | TCP nền không có ICMP, sau đó một Echo Request IPv4 loại 8, mã 0 trong mẫu riêng |
-| TC-03, TC-04 | `1:1000002:1` | ATTT LAB TCP SYN rate exceeded | Chỉ cờ SYN, cùng IP nguồn, vượt 4 lần trong 10 giây. Đối chứng giữ bốn gói đầu |
-| TC-05, TC-06 | `1:1000003:1` | ATTT LAB HTTP marker-a path | Phiên đã thiết lập, yêu cầu đến máy chủ. So khớp toàn bộ đường dẫn đã chuẩn hóa |
-| TC-07 | `1:1000004:1` | ATTT LAB DNS marker.test A query | UDP đến cổng 53, một câu hỏi A/IN không nén cho `marker.test` |
-| TC-08 | `1:1000001:1` | ATTT LAB ICMP echo request | Cùng PCAP, phiên bản Snort, cấu hình và luật với TC-02 ngoại tuyến đã đạt |
+| GID:SID:REV | Thông báo nguyên văn | Ca đối chiếu |
+|---|---|---|
+| 1:1000001:1 | ATTT LAB ICMP echo request | TC-01, TC-02, TC-08 |
+| 1:1000002:1 | ATTT LAB TCP SYN rate exceeded | TC-03, TC-04 |
+| 1:1000003:1 | ATTT LAB HTTP marker-a path | TC-05, TC-06 |
+| 1:1000004:1 | ATTT LAB DNS marker.test A query | TC-07 |
 
 ## 3. Kết quả từng ca
 
-Trạng thái gồm **Chưa chạy**, **Bị chặn**, **Đạt**, **Không đạt**. Chỉ phân loại TP, TN, FP hoặc FN khi có đủ bằng chứng. Dùng mã lượt để liên kết với nhật ký ở mục 4. Ghi nguyên nhân cho từng ca bị chặn hoặc không đạt.
+Mỗi mã ca liên kết với thư mục của lần chạy tương ứng. Cột số gói dẫn đến thống kê Snort. Cột thực tế dẫn đến tệp cảnh báo, kể cả tệp rỗng ở ca âm. Cả tám tiến trình trả mã 0.
 
-| ID | Kỳ vọng | Mã lượt chính | Số cảnh báo mục tiêu | Quan sát thực tế | Trạng thái | Phân loại | Mã minh chứng |
-|---|---|---|---|---|---|---|---|
-| TC-01 | Không có SID 1000001 trên phiên TCP nền | — | — | — | Chưa chạy | — | — |
-| TC-02 | Một cảnh báo 1000001 cho yêu cầu, không báo cho phản hồi | — | — | — | Chưa chạy | — | — |
-| TC-03 | SID 1000002 xuất hiện lần đầu ở SYN thứ 5 | — | — | — | Chưa chạy | — | — |
-| TC-04 | Không có SID 1000002 với bốn SYN | — | — | — | Chưa chạy | — | — |
-| TC-05 | Có SID 1000003 với `/lab/marker-a` | — | — | — | Chưa chạy | — | — |
-| TC-06 | Không có SID 1000003 với `/lab/marker-b` | — | — | — | Chưa chạy | — | — |
-| TC-07 | Có SID 1000004 trên câu hỏi A/IN cho `marker.test` | — | — | — | Chưa chạy | — | — |
-| TC-08 | SID 1000001, revision, thông báo, chiều và số lần khớp TC-02 | — | — | — | Chưa chạy | Không tính | — |
+| Ca | Đầu vào | Gói | Cảnh báo kỳ vọng | Thực tế | Kết quả |
+|---|---|---:|---:|---:|---|
+| [TC-01](logs/TC-01/) | TCP nền, GET / | [10](logs/TC-01/console.txt) | 0 | [0](logs/TC-01/alert_fast.txt) | Đạt · TN |
+| [TC-02](logs/TC-02/) | ICMP Echo Request | [1](logs/TC-02/console.txt) | 1 | [1](logs/TC-02/alert_fast.txt) | Đạt · TP |
+| [TC-03](logs/TC-03/) | 5 SYN trong 4 giây | [5](logs/TC-03/console.txt) | 1 | [1](logs/TC-03/alert_fast.txt) | Đạt · TP |
+| [TC-04](logs/TC-04/) | 4 SYN trong 3 giây | [4](logs/TC-04/console.txt) | 0 | [0](logs/TC-04/alert_fast.txt) | Đạt · TN |
+| [TC-05](logs/TC-05/) | GET /lab/marker-a | [10](logs/TC-05/console.txt) | 1 | [1](logs/TC-05/alert_fast.txt) | Đạt · TP |
+| [TC-06](logs/TC-06/) | GET /lab/marker-b | [12](logs/TC-06/console.txt) | 0 | [0](logs/TC-06/alert_fast.txt) | Đạt · TN |
+| [TC-07](logs/TC-07/) | DNS marker.test A/IN | [1](logs/TC-07/console.txt) | 1 | [1](logs/TC-07/alert_fast.txt) | Đạt · TP |
+| [TC-08](logs/TC-08/) | Đọc lại mẫu TC-02 | [1](logs/TC-08/console.txt) | 1 | [1](logs/TC-08/alert_fast.txt) | Đạt · Tái hiện |
 
-## 4. Nhật ký và minh chứng
+## 4. Phân tích và minh chứng
 
-Sao chép khối này cho mỗi lượt, kể cả lần chạy lại. Chỉ ghi tham chiếu nội bộ hoặc trích đoạn đã loại dữ liệu nhạy cảm.
+Ảnh minh họa được chụp trong các lần thử trước khi tích hợp. Bảng ở mục 3 dùng log của đợt chạy lại. Thời gian trong cảnh báo lấy từ PCAP, còn `start-time.txt` và `end-time.txt` ghi thời gian chạy Snort.
 
-- **Mã lượt, ID ca, vai trò** (chính thức, chạy lại, đối chứng hoặc tái hiện) —
-- **Bắt đầu, kết thúc, múi giờ** —
-- **Chế độ và lệnh thực tế** —
-- **Đầu vào** (tên PCAP, SHA-256, số khung liên quan hoặc card lab và bằng chứng thấy gói) —
-- **Riêng TC-08** (mã lượt TC-02 gốc, kết quả đối chiếu SHA-256 và hai log) —
-- **Snort** (mã thoát, số gói xử lý, lỗi hoặc gói bị bỏ nếu có) —
-- **Cảnh báo** (GID:SID:REV, thông báo, thời điểm, chiều, số lần, SID ngoài dự kiến) —
-- **Minh chứng** (mã log, ảnh, thống kê gói, bằng chứng bộ ghi hoạt động khi không có cảnh báo) —
-- **Sai khác, nguyên nhân đã xác minh hoặc điều còn nghi ngờ** —
-- **Việc cần làm, người phối hợp, mã lượt liên quan** —
+### TC-01 và TC-02 · ICMP
 
-## 5. Tổng hợp và nhận xét
+TC-01 không có ICMP. Snort báo 5 gói TCP sai checksum và 5 lượt loại bỏ. Chỉ dùng ca này làm đối chứng âm cho SID 1000001. TC-02 có một Echo Request từ máy khách, phát đúng một cảnh báo lúc 11:58:55.740463. Mẫu không có Echo Reply nên chưa kiểm tra được riêng chiều phản hồi.
 
-Chỉ tính các lượt chính hợp lệ của TC-01 đến TC-07. Kiểm tra tổng TP + TN + FP + FN bằng số ca hợp lệ. Không tính TC-08 hoặc cộng số dòng cảnh báo vào tổng số ca.
+[TC-01-05-wireshark](screenshots/TC-01-05-wireshark.png) · [TC-01-10-checksum](screenshots/TC-01-10-checksum.png) · [TC-02-06-wireshark](screenshots/TC-02-06-wireshark.png)
 
-| Ca hợp lệ | Bị chặn | Chưa chạy | TP | TN | FP | FN |
-|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — |
+### TC-03 và TC-04 · Ngưỡng SYN
 
-| Chỉ số | Tử số / mẫu số | Kết quả |
-|---|---|---|
-| Precision | — | — |
-| Recall | — | — |
-| Accuracy | — | — |
-| F1 | — | — |
+304 byte đầu TC-03 trùng toàn bộ TC-04. Bốn SYN đầu không tạo cảnh báo. SYN thứ năm từ cổng 41005 đến cổng 8000 tạo cảnh báo lúc 14:34:57, đúng thời điểm vượt ngưỡng 4 gói trong 10 giây.
 
-- **Khả năng tái hiện TC-08** (hai mã lượt và sai khác nếu có) —
-- **Ca cảnh báo nhầm, bỏ sót hoặc sai tiêu chí khác** —
-- **Giới hạn bộ mẫu và phần chưa kiểm chứng** —
-- **Kết luận trong phạm vi đợt thử và đề xuất kiểm tra lại** —
-- **Tham chiếu video demo trên Drive của nhóm** —
+[TC-03-04-wireshark](screenshots/TC-03-04-wireshark.png) · [TC-03-08-alert](screenshots/TC-03-08-alert.png) · [TC-04-02-wireshark](screenshots/TC-04-02-wireshark.png) · [TC-04-06-result](screenshots/TC-04-06-result.png)
+
+### TC-05 và TC-06 · Đường dẫn HTTP
+
+Ở lần thử ban đầu, cấu hình gốc nạp bốn luật nhưng bỏ sót marker-a. Khi bổ sung theo dõi TCP và gắn HTTP Inspector vào cổng 8000, cùng PCAP tạo một cảnh báo. Trong đợt tích hợp, cả hai ca đều có một GET và một phản hồi trong http_inspect. Chỉ marker-a tạo cảnh báo. Lần bỏ sót trước khi sửa được lưu để đối chiếu và không tính vào đợt này.
+
+[TC-05-07-wireshark](screenshots/TC-05-07-wireshark.png) · [TC-05-17-compare](screenshots/TC-05-17-compare.png) · [TC-06-06-wireshark](screenshots/TC-06-06-wireshark.png) · [TC-06-11-compare](screenshots/TC-06-11-compare.png)
+
+### TC-07 · DNS
+
+Gói UDP từ cổng 34578 đến cổng 53 chứa một câu hỏi A/IN cho marker.test. Snort cảnh báo trên chính truy vấn. Máy khách báo connection refused nên ca này chỉ xác nhận phát hiện truy vấn.
+
+[TC-07-06-wireshark](screenshots/TC-07-06-wireshark.png) · [TC-07-10-alert](screenshots/TC-07-10-alert.png)
+
+### TC-08 · Đọc lại PCAP
+
+Hai lượt có cùng SHA-256 cho PCAP, cấu hình và luật. [Kết quả diff](logs/TC-08/comparison.txt) xác nhận hai tệp cảnh báo giống nhau từng byte, gồm thời điểm, SID, thông báo và chiều truyền.
+
+[TC-08-07-compare](screenshots/TC-08-07-compare.png)
+
+Mỗi thư mục log lưu thông tin đầu vào trong `hash.txt`, thời gian, mã thoát, thống kê và cảnh báo. Khi công bố, nhóm thay tiền tố thư mục xuất trên máy ảo bằng đường dẫn tương đối. Kiểm tra `hash.txt` từ thư mục gốc chứa đúng cấu hình tích hợp, bộ luật và thư mục `tests/pcap/`.
+
+## 5. Chỉ số trên bảy ca chức năng
+
+Đơn vị đánh giá là một ca theo SID mục tiêu. TP = 4, TN = 3, FP = 0, FN = 0. Không có ca bị chặn. TC-08 dùng lại TC-02 nên không tính thêm vào mẫu.
+
+| Chỉ số | Phép tính | Giá trị |
+|---|---:|---:|
+| Accuracy | 7/7 | 100% |
+| Precision | 4/4 | 100% |
+| Recall | 4/4 | 100% |
+| F1 | 8/8 | 100% |
+| FPR | 0/3 | 0% |
+
+Các tỷ lệ chỉ mô tả bộ mẫu lab này. Mỗi luật có ít mẫu, DNS chưa có đối chứng âm riêng và TC-01 có lỗi checksum. Chưa có cơ sở suy rộng sang lưu lượng sản xuất, phiên mã hóa hoặc tải cao.

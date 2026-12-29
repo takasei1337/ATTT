@@ -1,0 +1,129 @@
+--------------------------------------------------
+o")~   Snort++ 3.13.3.0
+--------------------------------------------------
+Loading config/snort.lua:
+Loading /usr/local/etc/snort/snort_defaults.lua:
+Finished /usr/local/etc/snort/snort_defaults.lua:
+	ips
+	active
+	http_inspect
+	host_tracker
+	stream
+	output
+	alert_fast
+	alerts
+	daq
+	decode
+	host_cache
+	packets
+	process
+	search_engine
+	stream_tcp
+	binder
+	network
+	hosts
+Finished config/snort.lua:
+Loading ips.rules:
+Loading rules/local.rules:
+Finished rules/local.rules:
+Finished ips.rules:
+--------------------------------------------------
+ips policies rule stats
+              id  loaded  shared enabled    file
+               1       4       0       4    config/snort.lua
+--------------------------------------------------
+rule counts
+       total rules loaded: 4
+               text rules: 4
+            option chains: 4
+            chain headers: 4
+--------------------------------------------------
+port rule counts
+             tcp     udp    icmp      ip
+     any       1       0       1       0
+     dst       0       1       0       0
+   total       1       1       1       0
+--------------------------------------------------
+service rule counts          to-srv  to-cli
+                     http:        1       0
+                    http2:        1       0
+                    http3:        1       0
+                    total:        3       0
+--------------------------------------------------
+fast pattern groups
+                      dst: 2
+                to_server: 3
+--------------------------------------------------
+search engine (ac_bnfa)
+                instances: 4
+                 patterns: 4
+            pattern chars: 60
+               num states: 60
+         num match states: 4
+             memory scale: KB
+             total memory: 5.97656
+           pattern memory: 0.210938
+        match list memory: 0.59375
+        transition memory: 4.67188
+--------------------------------------------------
+pcap DAQ configured to read-file.
+Commencing packet processing
+Retry queue interval is: 200 ms
+++ [0] tests/pcap/tc07-dns.pcap
+-- [0] tests/pcap/tc07-dns.pcap
+--------------------------------------------------
+Packet Statistics
+--------------------------------------------------
+daq
+                    pcaps: 1
+                 received: 1
+                 analyzed: 1
+                    allow: 1
+                 rx_bytes: 71
+--------------------------------------------------
+codec
+                    total: 1           	(100.000%)
+                      eth: 1           	(100.000%)
+                     ipv4: 1           	(100.000%)
+                      udp: 1           	(100.000%)
+--------------------------------------------------
+Module Statistics
+--------------------------------------------------
+ac_bnfa
+                 searches: 1
+                  matches: 1
+                    bytes: 29
+--------------------------------------------------
+binder
+              raw_packets: 1
+                 no_match: 1
+                 inspects: 1
+--------------------------------------------------
+detection
+                 analyzed: 1
+             raw_searches: 1
+             pkt_searches: 1
+                   alerts: 1
+             total_alerts: 1
+                   logged: 1
+--------------------------------------------------
+ips_actions
+                    alert: 1
+--------------------------------------------------
+search_engine
+               max_queued: 1
+            total_flushed: 1
+            total_inserts: 1
+             total_unique: 1
+         qualified_events: 1
+--------------------------------------------------
+stream
+ no_flow_no_proto_handler: 1
+--------------------------------------------------
+Summary Statistics
+--------------------------------------------------
+timing
+                  runtime: 00:00:00
+                  seconds: 0.029591
+                 pkts/sec: 34
+o")~   Snort exiting

@@ -1,0 +1,1 @@
+Files results/logs/TC-02/alert_fast.txt and results/logs/TC-08/alert_fast.txt are identical
