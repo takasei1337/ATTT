@@ -13,6 +13,9 @@ Sử dụng một mạng nội bộ cô lập, ví dụ:
 - Gateway: không cấu hình gateway hoặc giới hạn kết nối ra Internet trong phạm vi lab
 - Interface Snort: đặt trên mạng host-only/VMware NAT nội bộ
 - `HOME_NET` trong `config/snort.lua`: `192.168.56.0/24`
+- Máy chủ HTTP của lab dùng TCP 8000. Cấu hình chính đã bật `stream`, `stream_tcp` và gắn `http_inspect` với cổng này qua `binder`.
+
+Chạy Snort từ thư mục gốc của repo với `-c config/snort.lua` cho cả TC-05 và TC-06. Không cần tệp phụ `snort-http.lua`. Khi đọc từng PCAP vào thư mục log riêng, kiểm tra `http_inspect` ghi nhận một yêu cầu GET ở mỗi ca. SID 1000003 phải xuất hiện một lần với `/lab/marker-a` và không xuất hiện với `/lab/marker-b`.
 
 Không thay thế bằng địa chỉ mạng thật của người dùng hoặc môi trường sản xuất.
 

@@ -9,6 +9,18 @@ EXTERNAL_NET = '!$HOME_NET'
 
 include '/usr/local/etc/snort/snort_defaults.lua'
 
+-- Theo dõi phiên TCP và phân tích HTTP trên cổng máy chủ của lab.
+stream = {}
+stream_tcp = {}
+http_inspect = {}
+binder =
+{
+    {
+        when = { proto = 'tcp', ports = '8000', role = 'server' },
+        use = { type = 'http_inspect' }
+    }
+}
+
 -- Cấu hình IPS và nạp bộ luật cục bộ
 ips =
 {
